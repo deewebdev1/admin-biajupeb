@@ -3372,6 +3372,12 @@ tr.candidate-row:last-child td { border-bottom: 0; }
     console.warn('Supabase initialization fallback:', err);
   }
 
+  // Safety net: if Realtime isn't switched on for the table, still pull new
+  // registrations every 30s while this tab is visible.
+  setInterval(() => {
+    if (!document.hidden && typeof fetchAllStudents === 'function') fetchAllStudents(false);
+  }, 30000);
+
   // Fallback initial dataset for BIA JUPEB
   const defaultFallbackStudents = [
     { name: 'Oluwafisayomi Olatunde', surname: 'Olatunde', firstName: 'Oluwafisayomi', ref: '240806045', matricNo: '240806045', course: 'Medicine & Surgery', category: 'Science', paid: true, status: 'complete', phone: '08156941411', email: 'oluwafisayomi@gmail.com', gender: 'Male', stateOfOrigin: 'Ogun', lga: 'Odogbolu', created_at: '2026-08-20T10:15:00Z' },
@@ -3396,7 +3402,7 @@ tr.candidate-row:last-child td { border-bottom: 0; }
     const ref = String(raw.ref_num || raw.ref || raw.matricNo || raw.matric_no || raw.refNumber || raw.ref_number || 'N/A');
     const course = raw.course || raw.programme || 'JUPEB Foundation Track';
     
-    let category = raw.category;
+    let category = raw.category ? String(raw.category).toLowerCase() : raw.category;
     if (!category) {
       const cLower = course.toLowerCase();
       if (cLower.includes('medicine') || cLower.includes('pharmacy') || cLower.includes('science') || cLower.includes('engineering') || cLower.includes('nursing') || cLower.includes('dentistry') || cLower.includes('computer') || cLower.includes('biochem') || cLower.includes('microbiology')) {
